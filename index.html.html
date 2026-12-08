@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小四英文冒險王</title>
+<meta name="claude:search" content="A cheerful English-learning battle game for 4th graders. Players answer vocabulary, listening, letter-tile spelling and grammar questions to defeat emoji monsters, earn coins, upgrade gear and grow a pet. Looks like a colorful emoji RPG; similar to a quiz-battle or flashcard game. Teachers can paste their own word list.">
+<style>
+:root{--bg:#fff7e6;--card:#fff;--tx:#3b2f2f;--ac:#ff8a3d;--ac2:#4caf7a;--bad:#e5484d;--bd:#f0d9b5;--mut:#8a7a6a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1b2e;--card:#2b2742;--tx:#f3eefc;--ac:#ffa45c;--ac2:#5fd18f;--bad:#ff6b70;--bd:#443e66;--mut:#a9a0c9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e1b2e;--card:#2b2742;--tx:#f3eefc;--ac:#ffa45c;--ac2:#5fd18f;--bad:#ff6b70;--bd:#443e66;--mut:#a9a0c9;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{height:12px;background:var(--bd);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--ac2);transition:width .3s}
+.bar.hp>i{background:var(--bad)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 14px;background:var(--ac);color:#fff;font-weight:700;font-size:16px}
+button.alt{background:var(--card);color:var(--tx);border:2px solid var(--bd)}
+button:disabled{opacity:.45;cursor:default}
+.big{font-size:20px;padding:16px;width:100%;margin-top:8px}
+.sm{padding:4px 10px;font-size:18px}
+.pet{font-size:72px;text-align:center;line-height:1.1}
+.mon{font-size:88px;text-align:center;line-height:1.1;position:relative}
+.mon.hit{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(12px) rotate(6deg)}75%{transform:translateX(-12px) rotate(-6deg)}}
+.q{font-size:28px;font-weight:800;text-align:center;margin:8px 0}
+.stem{white-space:pre-line;font-size:22px;line-height:1.5;text-align:center;font-weight:700;margin:8px 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{background:var(--card);color:var(--tx);border:2px solid var(--bd);font-size:20px;text-align:left}
+.opts button:disabled{opacity:1}
+.opts button.ok{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.sl{width:38px;height:46px;border-bottom:4px solid var(--ac);font-size:30px;font-weight:800;text-align:center;line-height:46px}
+.tl{width:46px;height:52px;padding:0;font-size:26px;background:var(--card);color:var(--tx);border:2px solid var(--bd)}
+.dmg{position:absolute;left:50%;top:0;font-size:34px;font-weight:900;color:var(--bad);animation:fl .9s ease-out forwards;pointer-events:none}
+.dmg.cr{font-size:46px;color:#f59e0b}
+@keyframes fl{0%{opacity:0;transform:translate(-50%,12px) scale(.6)}25%{opacity:1;transform:translate(-50%,-8px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-70px)}}
+.fb{border-color:var(--bad);line-height:1.6;font-size:18px}
+.stats{display:flex;justify-content:center;gap:14px;color:var(--mut);font-size:15px;margin:6px 0 2px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--bd)}
+.item .e{font-size:34px}.item .t{flex:1}.item small{color:var(--mut);display:block}
+.msg{text-align:center;font-weight:700;color:var(--bad);min-height:24px}
+input,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--tx);font-size:20px}
+textarea{font-size:15px;height:260px}
+h1{text-align:center;margin:8px 0}
+.tag{font-size:12px;background:var(--bd);border-radius:8px;padding:2px 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var DEF=`dog,狗
+cat,貓
+bird,鳥
+fish,魚
+rabbit,兔子
+monkey,猴子
+elephant,大象
+tiger,老虎
+apple,蘋果
+banana,香蕉
+milk,牛奶
+bread,麵包
+rice,米飯
+noodles,麵條
+egg,蛋
+juice,果汁
+cake,蛋糕
+sandwich,三明治
+book,書
+pencil,鉛筆
+ruler,尺
+eraser,橡皮擦
+bag,書包
+teacher,老師
+student,學生
+desk,書桌
+classroom,教室
+English,英文
+math,數學
+science,自然
+music,音樂
+Monday,星期一
+Tuesday,星期二
+Friday,星期五
+Sunday,星期日
+sunny,晴天的
+rainy,下雨的
+cloudy,多雲的
+windy,有風的
+school,學校
+park,公園
+library,圖書館
+hospital,醫院
+doctor,醫生
+nurse,護士
+farmer,農夫
+driver,司機
+cook,廚師
+head,頭
+hand,手
+foot,腳
+eye,眼睛
+nose,鼻子
+mouth,嘴巴
+red,紅色
+blue,藍色
+green,綠色
+yellow,黃色
+shirt,襯衫
+shoes,鞋子
+hat,帽子
+dress,洋裝`;
+var QB=[
+["This is ___ apple.","an|a|the","apple 是母音開頭，前面用 an。"],
+["I ___ a student.","am|is|are","主詞是 I，be 動詞用 am。"],
+["She ___ a teacher.","is|am|are","主詞是 she，be 動詞用 is。"],
+["They ___ my friends.","are|is|am","主詞是 they，be 動詞用 are。"],
+["What’s this?\nIt’s ___ cat.","a|an|are","cat 是子音開頭，前面用 a。"],
+["Do you like apples?\nYes, I ___.","do|am|does","Do 開頭的問句，用 do 回答。"],
+["I ___ two brothers.","have|has|am","主詞是 I，用 have。"],
+["He ___ a new bike.","has|have|is","主詞是 he，用 has。"],
+["What time is it?","It’s seven o’clock.|I’m seven.|Yes, it is.","問時間要回答 It’s … o’clock。"],
+["How’s the weather?","It’s sunny.|I’m fine.|It’s Monday.","問天氣要回答 It’s sunny / rainy …"],
+["How are you?","I’m fine, thank you.|I’m ten.|It’s red.","How are you? 要回答 I’m fine."],
+["How old are you?","I’m ten.|I’m fine.|It’s ten.","問年齡回答 I’m + 數字。"],
+["___ is your name?","What|Who|Where","問名字用 What。"],
+["Where is the cat?\nIt’s ___ the box.","in|at|am","在……裡面用 in。"],
+["Can you swim?\nYes, I ___.","can|do|am","Can 開頭的問句，用 can 回答。"],
+["I ___ breakfast at seven.","have|has|having","主詞是 I，用 have。"],
+["哪一句寫得正確？","I like dogs.|I likes dogs.|I am like dogs.","I 後面接 like，不加 s。"],
+["哪一個寫法正確？","Monday|monday|MONDAY","星期的第一個字母要大寫。"]];
+var SH=[["w","⚔️","魔法劍","攻擊 +1"],["a","🛡️","護甲","愛心 +1"],["b","👟","疾風鞋","答題時間 +2 秒"],["h","👑","金幣帽","每答對一題，金幣 +1"]];
+var S,U="",B=null,view="login",msg="",TM=null,words=[],AC=null,cf=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function lg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ls(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function newS(){return{lv:1,xp:0,coins:0,st:1,best:0,up:{w:0,a:0,b:0,h:0},qs:{}}}
+function save(){if(U)ls("eq4_"+U,JSON.stringify(S))}
+function parse(t){return t.split("\n").map(function(l){var i=l.indexOf(",");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:null}).filter(function(x){return x&&x[0]&&x[1]})}
+function load(){words=parse(lg("eq4_words")||DEF);if(words.length<4)words=parse(DEF);var c=lg("eq4_cur");if(c)enter(c);else render()}
+function enter(n){U=n;ls("eq4_cur",n);S=newS();try{var r=lg("eq4_"+n);if(r)Object.assign(S,JSON.parse(r))}catch(e){}S.up=Object.assign({w:0,a:0,b:0,h:0},S.up);view="home";B=null;msg="";render()}
+function login(){var n=$("un").value.trim();if(!n||n.length>12){msg="請輸入 1～12 個字的名字";render();return}enter(n)}
+function logout(){stopTimer();U="";try{localStorage.removeItem("eq4_cur")}catch(e){}view="login";B=null;render()}
+function atk(){return 1+S.up.w+Math.floor(S.lv/4)}
+function mh(){return 3+S.up.a+Math.floor(S.lv/5)}
+function tl(){return 15+2*S.up.b}
+function need(){return S.lv*40}
+function pet(){return S.lv>=10?["🦅","老鷹"]:S.lv>=5?["🐔","大公雞"]:["🐥","小雞"]}
+function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function sfx(k){if(k=="ok"){beep(660,.12);setTimeout(function(){beep(880,.18)},100)}else if(k=="no")beep(160,.3,"sawtooth");else if(k=="win"){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.2)},i*130)})}}
+function speak(w){try{var u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(){if(B&&B.q&&B.q.w)speak(B.q.w[0])}
+function wq(k){var r=S.qs[k];return r?Math.max(.3,Math.min(8,Math.pow(1.6,r.d))):1}
+function wpick(a,kf){var w=a.map(function(x){return wq(kf(x))}),s=w.reduce(function(a,b){return a+b},0),r=Math.random()*s;for(var i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]}
+function rec(q,ok){var r=S.qs[q.key]||(S.qs[q.key]={d:0});r.d=ok?Math.max(-3,r.d-1):Math.min(5,r.d+2)}
+function mcq(){var x=wpick(QB,function(a){return"m:"+a[0]}),c=x[1].split("|");return{t:"mc",s:x[0],opts:shuf(c),ans:c[0],ex:x[2],key:"m:"+x[0]}}
+function newQ(){var x=Math.random();if(x<.15)return mcq();
+var w=wpick(words,function(a){return"w:"+a[0]}),t=x<.4?"ez":x<.65?"ze":x<.82?"li":"sp";
+if(t=="sp"&&!/^[A-Za-z]{3,9}$/.test(w[0]))t="ez";
+var o=shuf(words.filter(function(a){return a[0]!=w[0]})).slice(0,3);
+var q={t:t,w:w,key:"w:"+w[0],opts:shuf(o.concat([w]))};
+if(t=="sp"){q.L=shuf(w[0].split(""));q.pk=[]}return q}
+function fight(){var s=S.st,boss=s%5==0;B={stage:s,boss:boss,mhp:boss?8+2*s:3+s,hearts:mh(),combo:0,coins:0,lock:0};B.hp=B.mhp;
+B.mon=boss?["🐲","👾","🧛","🦑","🐉"][(s/5-1)%5]:["🐛","🐌","🦇","🕷️","🐺","🧟","👹","🦖"][(s-1)%8];view="battle";next()}
+function next(){B.q=newQ();B.lock=0;B.fx=null;B.left=B.cur=tl();render();startTimer();if(B.q.t=="li")setTimeout(say,300)}
+function stopTimer(){if(TM){clearInterval(TM);TM=null}}
+function startTimer(){stopTimer();TM=setInterval(function(){if(!B||B.lock){stopTimer();return}B.left--;tick();if(B.left<=0){B.q.to=1;resolve(false)}},1000)}
+function tick(){var b=$("tb"),t=$("tt");if(b)b.style.width=Math.max(0,B.left/B.cur*100)+"%";if(t)t.textContent="⏳ "+Math.max(0,B.left)+" 秒"}
+function pick(i){if(!B||B.lock)return;var q=B.q,o=q.opts[i];q.sel=i;resolve(q.t=="mc"?o==q.ans:o[0]==q.w[0])}
+function tile(i){var q=B.q;if(B.lock||q.pk.indexOf(i)>=0)return;q.pk.push(i);if(q.pk.length==q.L.length)resolve(q.pk.map(function(j){return q.L[j]}).join("")==q.w[0]);else render()}
+function undo(){if(B.lock)return;B.q.pk.pop();render()}
+function resolve(ok){stopTimer();B.lock=1;B.ok=ok;rec(B.q,ok);
+if(ok){B.combo++;var d=atk()+(B.combo>=3?1:0),cr=Math.random()<.1;if(cr)d*=2;B.hp=Math.max(0,B.hp-d);B.fx={d:d,cr:cr};B.coins+=1+S.up.h;sfx("ok");
+setTimeout(function(){if(B&&B.lock&&B.ok)B.hp<=0?win():next()},800)}
+else{B.combo=0;B.hearts--;B.fx={bad:1};sfx("no");if(B.q.w)setTimeout(say,300)}
+render()}
+function cont(){if(B.hearts<=0)lose();else next()}
+function win(){var cn=10+5*B.stage+B.coins,xp=20+5*B.stage,up=0;S.coins+=cn;S.xp+=xp;while(S.xp>=need()){S.xp-=need();S.lv++;up++}
+if(B.stage==S.st)S.st++;S.best=Math.max(S.best,B.stage);B.res={win:1,cn:cn,xp:xp,up:up};view="end";sfx("win");save();render()}
+function lose(){S.coins+=B.coins;B.res={win:0,cn:B.coins};view="end";save();render()}
+function go(v){stopTimer();view=v;msg="";cf=0;B=null;render()}
+function cost(k){return 30*(S.up[k]+1)}
+function buy(k){var c=cost(k);if(S.up[k]>=8||S.coins<c)return;S.coins-=c;S.up[k]++;sfx("ok");save();render()}
+function saveWords(){var w=parse($("wd").value);if(w.length<4){msg="至少要 4 個單字喔";render();return}words=w;ls("eq4_words",$("wd").value);msg="✅ 已儲存 "+w.length+" 個單字";render()}
+function resetWords(){try{localStorage.removeItem("eq4_words")}catch(e){}words=parse(DEF);msg="已還原預設單字";render()}
+function clearProg(){if(!cf){cf=1;render();return}S=newS();save();cf=0;msg="進度已清除";render()}
+function vLogin(){return'<h1>⚔️ 小四英文冒險王</h1><div class="card"><div class="pet">🐥</div><p style="text-align:center">答對英文題目，打倒怪物，升級裝備！</p><input id="un" maxlength="12" placeholder="輸入你的名字" value="'+esc(U)+'"><div class="msg">'+msg+'</div><button class="big" onclick="login()">出發！</button></div>'}
+function vHome(){var p=pet(),boss=S.st%5==0;
+return'<div class="card"><div class="row"><b>⭐ Lv.'+S.lv+' '+esc(U)+'</b><b>🪙 '+S.coins+'</b></div><div class="bar"><i style="width:'+Math.min(100,S.xp/need()*100)+'%"></i></div><small style="color:var(--mut)">經驗值 '+S.xp+' / '+need()+'</small></div>'+
+'<div class="card"><div class="pet">'+p[0]+'</div><div class="stats"><span>'+p[1]+'</span><span>⚔️ '+atk()+'</span><span>❤️ '+mh()+'</span><span>⏳ '+tl()+'秒</span></div></div>'+
+'<button class="big" onclick="fight()">'+(boss?'👑 挑戰 BOSS（第 '+S.st+' 關）':'🗡️ 開始冒險（第 '+S.st+' 關）')+'</button>'+
+'<button class="big alt" onclick="go(\'shop\')">🛒 裝備商店</button>'+
+'<div class="row" style="margin-top:12px"><button class="alt" onclick="go(\'set\')">⚙️ 老師設定</button><button class="alt" onclick="logout()">換人玩</button></div>'}
+function vShop(){return'<div class="card"><div class="row"><b>🛒 裝備商店</b><b>🪙 '+S.coins+'</b></div>'+SH.map(function(s){var k=s[0],mx=S.up[k]>=8;return'<div class="item"><span class="e">'+s[1]+'</span><span class="t"><b>'+s[2]+' Lv.'+S.up[k]+'</b><small>'+s[3]+'</small></span><button '+(mx||S.coins<cost(k)?'disabled':'')+' onclick="buy(\''+k+'\')">'+(mx?'已滿級':'🪙 '+cost(k))+'</button></div>'}).join("")+'</div><button class="big alt" onclick="go(\'home\')">← 回主畫面</button>'}
+function vSet(){return'<div class="card"><b>⚙️ 老師設定：單字表</b><p style="color:var(--mut);font-size:14px">每行一個單字，格式：英文,中文。所有同學共用同一份單字表。</p><textarea id="wd">'+esc(words.map(function(w){return w[0]+","+w[1]}).join("\n"))+'</textarea><div class="msg">'+msg+'</div><div class="row"><button onclick="saveWords()">儲存單字</button><button class="alt" onclick="resetWords()">還原預設</button></div></div><div class="card"><small style="color:var(--mut)">只清除目前這位同學（'+esc(U)+'）的進度</small><button class="big alt" onclick="clearProg()">'+(cf?'再按一次確定清除':'清除進度')+'</button></div><button class="big alt" onclick="go(\'home\')">← 回主畫面</button>'}
+function vEnd(){var r=B.res;return'<div class="card" style="text-align:center"><div class="pet">'+(r.win?'🎉':'😢')+'</div><h1>'+(r.win?'過關成功！':'這次沒過，再試一次！')+'</h1><p style="font-size:20px">🪙 +'+r.cn+(r.win?'　⭐ 經驗 +'+r.xp:'')+'</p>'+(r.up?'<p style="font-size:22px;font-weight:800">🆙 升級了！現在 Lv.'+S.lv+'</p>':'')+'<button class="big" onclick="fight()">'+(r.win?'下一關':'再挑戰這一關')+'</button><button class="big alt" onclick="go(\'home\')">回主畫面</button></div>'}
+function opts(q){return'<div class="opts">'+q.opts.map(function(o,i){var ok=q.t=="mc"?o==q.ans:o[0]==q.w[0],c=B.lock?(ok?"ok":(q.sel===i?"no":"")):"";return'<button class="'+c+'" '+(B.lock?'disabled':'')+' onclick="pick('+i+')">'+esc(q.t=="mc"?o:q.t=="ez"?o[1]:o[0])+'</button>'}).join("")+'</div>'}
+function vQ(q){var sp=' <button class="alt sm" onclick="say()">🔊</button>';
+if(q.t=="ez")return'<div class="q">'+esc(q.w[0])+sp+'</div>'+opts(q);
+if(q.t=="ze")return'<div class="q">'+esc(q.w[1])+'</div>'+opts(q);
+if(q.t=="li")return'<div class="stem">🎧 聽聽看，選出正確的單字</div><div style="text-align:center"><button class="big" style="width:auto" onclick="say()">🔊 再聽一次</button></div>'+opts(q);
+if(q.t=="mc")return'<div class="stem">'+esc(q.s)+'</div>'+opts(q);
+var sl=q.L.map(function(_,i){return'<span class="sl">'+(q.pk[i]!==undefined?esc(q.L[q.pk[i]]):'')+'</span>'}).join(""),
+tl2=q.L.map(function(c,i){return'<button class="tl" '+(q.pk.indexOf(i)>=0||B.lock?'disabled':'')+' onclick="tile('+i+')">'+esc(c)+'</button>'}).join("");
+return'<div class="stem">✍️ 拼出這個字</div><div class="q">'+esc(q.w[1])+sp+'</div><div class="slots">'+sl+'</div><div class="tiles">'+tl2+'</div><div style="text-align:center"><button class="alt" '+(B.lock?'disabled':'')+' onclick="undo()">⌫ 刪掉一個字母</button></div>'}
+function vFb(q){if(!B.lock||B.ok)return"";var a=q.t=="mc"?esc(q.ans)+'<br><small>'+esc(q.ex)+'</small>':esc(q.w[0])+' ＝ '+esc(q.w[1]);return'<div class="card fb"><b>'+(q.to?'⏰ 時間到！':'💢 答錯了')+'</b>　正確答案：'+a+'<button class="big" onclick="cont()">繼續</button></div>'}
+function vBattle(){var q=B.q,f=B.fx,fx="";if(f)fx=f.bad?'<div class="dmg">💢</div>':'<div class="dmg'+(f.cr?' cr':'')+'">-'+f.d+(f.cr?'💥':'')+'</div>';
+return'<div class="card"><div class="row"><span style="font-size:20px">'+"❤️".repeat(Math.max(0,B.hearts))+"🖤".repeat(Math.max(0,mh()-B.hearts))+'</span><b>第 '+B.stage+' 關'+(B.boss?' 👑':'')+'</b><span>'+(B.combo>=2?'🔥連擊 ×'+B.combo:'')+'</span></div></div>'+
+'<div class="card"><div class="mon'+(f&&!f.bad?' hit':'')+'">'+B.mon+fx+'</div><div class="bar hp"><i style="width:'+B.hp/B.mhp*100+'%"></i></div><small style="color:var(--mut)">怪物血量 '+B.hp+' / '+B.mhp+'</small></div>'+
+'<div class="card"><div class="bar"><i id="tb" style="width:'+Math.max(0,B.left/B.cur*100)+'%"></i></div><small id="tt" style="color:var(--mut)">⏳ '+Math.max(0,B.left)+' 秒</small>'+vQ(q)+'</div>'+vFb(q)}
+function render(){var v={login:vLogin,home:vHome,shop:vShop,set:vSet,end:vEnd,battle:vBattle}[view];$("app").innerHTML=v()}
+load();
+</script>
+</body>
+</html>
